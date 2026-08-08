@@ -1,0 +1,693 @@
+/* =========================================================
+   FJORD — standalone stylesheet for GitHub Pages
+   (converted from the Squarespace code block)
+   ========================================================= */
+
+/* ---------- 1. FONT FACES (local files in /fonts) ---------- */
+@font-face {
+  font-family: "ExitFjord-Regular";
+  src: url("../fonts/ExitFjord-Regular.woff2") format("woff2"),
+       url("../fonts/ExitFjord-Regular.woff") format("woff");
+  font-weight: normal; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Exit-Regular";
+  src: url("../fonts/Exit-Regular.woff2") format("woff2"),
+       url("../fonts/Exit-Regular.woff") format("woff");
+  font-weight: normal; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "TAYFlapjack";
+  src: url("../fonts/TAYFlapjack.woff2") format("woff2"),
+       url("../fonts/TAYFlapjack.woff") format("woff");
+  font-weight: normal; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "SaansRegular";
+  src: url("../fonts/SaansRegular.woff2") format("woff2"),
+       url("../fonts/SaansRegular.woff") format("woff");
+  font-weight: normal; font-style: normal; font-display: swap;
+}
+
+/* ---------- 2. BASE ---------- */
+:root {
+  --bg: #f2ede6;
+  --ink: #111;
+  --muted: #5b554d;
+  --edge: 32px;   /* side padding for the full-bleed display headings */
+  --maxw: 1400px; /* overall content max-width; section backgrounds stay full-bleed */
+}
+@media (max-width: 700px) { :root { --edge: 20px; } }
+* { box-sizing: border-box; }
+html { overflow-x: hidden; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "SaansRegular", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1 { font-family: "ExitFjord-Regular", sans-serif; font-weight: 400; }
+h2 { font-family: "Exit-Regular", sans-serif; font-weight: 400; }
+h3, h4 { font-family: "TAYFlapjack", sans-serif; font-weight: 400; }
+p, li, a, summary { font-family: "SaansRegular", sans-serif; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+
+/* ---------- 3. HEADER / NAV ----------
+   Header inverts to match the section behind it, and is hidden over the hero,
+   fading in when you reach About. Everything inside draws in currentColor so a
+   single value flips the whole thing.                                         */
+.site-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;   /* F° | temp (centered) | actions */
+  align-items: center;
+  gap: 16px;
+  padding: 22px 32px 26px;
+  color: #111;                            /* default; overridden per theme below */
+  /* Hidden over the hero; fades in when you reach the About section (JS adds .visible) */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;                   /* keep hero tiles clickable underneath */
+  transition: color 0.35s ease, opacity 0.5s ease, visibility 0.5s ease;
+}
+.site-header.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.site-header[data-theme="light"] { color: #111; }
+.site-header[data-theme="dark"]  { color: #f2ede6; }
+
+/* Full-width underline under the header */
+.header-rule {
+  position: absolute;
+  left: 32px; right: 32px; bottom: 12px;
+  height: 3.45px;
+  background: currentColor;
+}
+
+/* Left: the F° mark */
+.brand {
+  grid-column: 1;
+  justify-self: start;
+  font-family: "TAYFlapjack", sans-serif;
+  font-size: 26px;
+  line-height: 1;
+  text-decoration: none;
+  color: inherit;
+  display: inline-flex;
+  align-items: flex-start;
+}
+.brand .deg { font-size: 0.5em; margin-left: 2px; }
+
+/* Center: the temperature */
+.temp {
+  grid-column: 2;
+  justify-self: center;
+  font-family: "TAYFlapjack", sans-serif;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.temp .deg { font-size: 0.72em; }
+
+/* Right: BOOK pill + hamburger */
+.header-actions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.book-btn {
+  color: inherit;
+  text-decoration: none;
+  font-family: "TAYFlapjack", sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  padding: 10px 34px;
+  border: 2.3px solid currentColor;
+  border-radius: 999px;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.book-btn:hover { background: currentColor; }
+.site-header[data-theme="light"] .book-btn:hover { color: #f2ede6; }
+.site-header[data-theme="dark"]  .book-btn:hover { color: #111; }
+
+/* Hamburger — thin bare lines, no box */
+.menu-toggle {
+  width: 34px; height: 26px;
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 7px;
+  cursor: pointer;
+  color: inherit;
+}
+.menu-toggle span {
+  width: 34px; height: 3.45px; background: currentColor; display: block;
+  transition: transform 0.3s ease, opacity 0.2s ease;
+}
+.menu-toggle.is-open span:nth-child(1) { transform: translateY(10px) rotate(45deg); }
+.menu-toggle.is-open span:nth-child(2) { opacity: 0; }
+.menu-toggle.is-open span:nth-child(3) { transform: translateY(-10px) rotate(-45deg); }
+
+@media (max-width: 700px) {
+  .site-header { padding: 16px 18px 20px; }
+  .header-rule { left: 18px; right: 18px; }
+  .brand, .temp { font-size: 20px; }
+  .book-btn { padding: 8px 22px; }
+  .header-actions { gap: 14px; }
+}
+
+/* Slide-out nav panel */
+.site-nav {
+  position: fixed;
+  top: 0; right: 0;
+  height: 100%;
+  width: min(320px, 80vw);
+  background: #111;
+  color: #fff;
+  z-index: 45;
+  transform: translateX(100%);
+  transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+  padding: 96px 40px 40px;
+}
+.site-nav.open { transform: translateX(0); }
+.site-nav ul { list-style: none; margin: 0; padding: 0; }
+.site-nav li { margin: 0 0 6px; }
+.site-nav a {
+  display: block;
+  text-decoration: none;
+  color: #fff;
+  font-family: "Exit-Regular", sans-serif;
+  font-size: 30px;
+  padding: 10px 0;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+.site-nav a:hover { opacity: 1; }
+
+/* ================================================================
+   HERO — animated photo grid  (unchanged logic from the original)
+   ================================================================ */
+.fjord-hero {
+  position: relative;
+  left: 50%; right: 50%;
+  margin-left: -50vw; margin-right: -50vw;
+  width: 100vw;
+  aspect-ratio: 1090 / 606;
+  overflow: hidden;
+  background: #f2ede6;
+}
+/* Center wordmark */
+.fjord-hero .fjord-word {
+  position: absolute;
+  top: 47.85%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "ExitFjord-Regular", sans-serif;
+  font-size: clamp(64px, 11vw, 220px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #111;
+  opacity: 0;
+  animation: fjordWordIn 0.8s ease-out forwards;
+  animation-delay: 1.9s;
+  white-space: nowrap;
+  z-index: 1;
+}
+@keyframes fjordWordIn {
+  from { opacity: 0; transform: translate(-50%, -50%) translateY(12px); }
+  to   { opacity: 1; transform: translate(-50%, -50%) translateY(0); }
+}
+/* Loader cluster */
+.fjord-loader {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: min(30vw, 320px);
+  height: min(22vw, 220px);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  animation: loaderHide 0.35s ease forwards;
+  animation-delay: 1.05s;
+}
+.fjord-loader img {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  animation: loaderCycle 1.1s ease forwards;
+}
+.fjord-loader img:nth-child(1) { animation-delay: 0s; }
+.fjord-loader img:nth-child(2) { animation-delay: 0.25s; }
+.fjord-loader img:nth-child(3) { animation-delay: 0.5s; }
+.fjord-loader img:nth-child(4) { animation-delay: 0.75s; }
+@keyframes loaderCycle {
+  0%   { opacity: 0; }
+  15%  { opacity: 1; }
+  35%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes loaderHide { to { opacity: 0; visibility: hidden; } }
+
+/* Scattered grid tiles */
+.fjord-grid { position: absolute; inset: 0; z-index: 2; }
+.fjord-tile {
+  position: absolute;
+  overflow: hidden;
+  opacity: 0;
+  cursor: pointer;
+  transform: translate(calc(var(--ox) * 1vw), calc(var(--oy) * 1vw)) scale(0.25);
+  animation: fjordAssemble 1.09s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+  animation-delay: 1.0s;
+  transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1), box-shadow 0.6s ease;
+}
+.fjord-tile:hover {
+  transform: translate(0, 0) scale(1.035);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+  z-index: 4;
+}
+.fjord-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes fjordAssemble { to { opacity: 1; transform: translate(0, 0) scale(1); } }
+
+/* positions/sizes as percentages of the hero */
+.t-topleft   { left: 0%;     top: 0%;     width: 11.83%; height: 21.45%; --ox: 44.09; --oy: 21.84; }
+.t-dock      { left: 15.32%; top: 5.78%;  width: 21.56%; height: 26.73%; --ox: 23.90; --oy: 17.15; }
+.t-shower    { left: 61.47%; top: 7.26%;  width: 13.76%; height: 39.60%; --ox: -18.35; --oy: 12.75; }
+.t-greenboat { left: 86.97%; top: 12.87%; width: 11.93%; height: 18.48%; --ox: -42.94; --oy: 15.51; }
+.t-sauna     { left: 0%;     top: 31.85%; width: 11.83%; height: 34.65%; --ox: 44.09; --oy: 0.46; }
+.t-ladder    { left: 86.97%; top: 38.61%; width: 11.93%; height: 33.33%; --ox: -42.94; --oy: -2.93; }
+.t-harbor    { left: 19.17%; top: 53.63%; width: 13.85%; height: 38.78%; --ox: 23.91; --oy: -12.80; }
+.t-window    { left: 61.47%; top: 61.22%; width: 21.56%; height: 26.73%; --ox: -22.25; --oy: -13.67; }
+.t-twogirls  { left: 0%;     top: 79.37%; width: 11.83%; height: 20.63%; --ox: 44.09; --oy: -22.06; }
+.t-diving    { left: 86.97%; top: 78.88%; width: 11.93%; height: 21.12%; --ox: -42.94; --oy: -21.93; }
+/* per-tile stagger */
+.t-topleft   { animation-delay: 1.00s; }
+.t-dock      { animation-delay: 1.08s; }
+.t-shower    { animation-delay: 1.16s; }
+.t-greenboat { animation-delay: 1.24s; }
+.t-sauna     { animation-delay: 1.32s; }
+.t-ladder    { animation-delay: 1.40s; }
+.t-harbor    { animation-delay: 1.48s; }
+.t-window    { animation-delay: 1.56s; }
+.t-twogirls  { animation-delay: 1.64s; }
+.t-diving    { animation-delay: 1.72s; }
+
+/* ---------- HERO: mobile portrait layout ----------
+   On phones the composition is re-arranged into a tall portrait grid (rather
+   than just shrinking the landscape one). The hero switches to a portrait
+   aspect ratio and each tile is repositioned as a % of that taller box. */
+@media (max-width: 700px) {
+  /* Fill the whole screen: full viewport width AND height. Dropping the fixed
+     aspect ratio lets width×height define the box, so the tiles (positioned by
+     %) always reach both side edges while still fitting top-to-bottom, with
+     FJORD centered — on any screen size. */
+  .fjord-hero {
+    aspect-ratio: auto;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+  }
+  .fjord-hero .fjord-word { top: 45%; }
+  /* scale each photo to show in full (no crop) rather than filling by cropping */
+  .fjord-tile img { object-fit: contain; }
+
+  .t-topleft   { left: 0%;   top: 0%;   width: 21%; height: 8%;  }
+  .t-greenboat { left: 66%;  top: 0%;   width: 34%; height: 11%; }
+  .t-dock      { left: 6%;   top: 14%;  width: 47%; height: 15%; }
+  .t-shower    { left: 62%;  top: 15%;  width: 38%; height: 22%; }
+  .t-sauna     { left: 0%;   top: 37%;  width: 21%; height: 12%; }
+  .t-ladder    { left: 72%;  top: 42%;  width: 28%; height: 16%; }
+  .t-harbor    { left: 5%;   top: 57%;  width: 41%; height: 25%; }
+  .t-window    { left: 58%;  top: 60%;  width: 42%; height: 15%; }
+  .t-twogirls  { left: 0%;   top: 90%;  width: 21%; height: 10%; }
+  .t-diving    { left: 58%;  top: 86%;  width: 42%; height: 16%; }
+
+  /* right-column tiles: box right edge sits at the screen edge (left+width=100%),
+     and the scaled image is anchored right so its right edge is flush */
+  .t-greenboat img,
+  .t-shower img,
+  .t-ladder img,
+  .t-window img,
+  .t-diving img { object-position: right center; }
+}
+
+/* ---------- 4. CONTENT SECTIONS ---------- */
+.section { padding: 96px var(--edge); }
+.section-inner { max-width: 900px; margin: 0 auto; }
+.section-inner--narrow { max-width: 640px; }
+/* full-width content column: copy, divider lines and rows span the whole
+   section width (viewport minus --edge) — the same width as the headings.
+   Paragraph ch-caps are removed here so text fills the width. */
+.section-inner--full { max-width: var(--maxw); }
+.section-inner--full .lead,
+.section-inner--full .feel-copy,
+.section-inner--full p { max-width: none; }
+.center { text-align: center; }
+/* scoped to headings INSIDE the content column, so it never overrides the
+   full-width .display headings (which sit as direct children of the section) */
+.section-inner h2 { font-size: clamp(36px, 6vw, 72px); margin: 0 0 24px; }
+.section h3 { font-size: 22px; margin: 14px 0 6px; }
+.lead { font-size: 31.5px; color: var(--ink); margin: 0 0 40px; max-width: 60ch; }
+.section p { color: var(--muted); max-width: 62ch; }
+
+/* Big display headings (FEEL SOMETHING / LOCATION / BOOKINGS) with the
+   degree mark standing in for an "O". JS (data-fit) sizes each heading so its
+   widest line spans the full column width; the value below is only a pre-JS
+   fallback to avoid a flash of the wrong size. */
+/* Full-width, centered display headings. They sit as direct children of the
+   section (NOT inside the narrow content column), so they span the whole
+   section width (viewport minus --edge on each side). The fit script sizes the
+   text so its widest line fills that width exactly, and it scales down with the
+   viewport. NOTE: no text-transform — in ExitFjord a capital "O" renders as the
+   degree ring (as in the FJORD wordmark) and a lowercase "o" is a normal round
+   O, so headings are typed in exact case. */
+.display {
+  font-family: "ExitFjord-Regular", sans-serif;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  font-size: clamp(52px, 13vw, 132px);   /* fallback until the fit script runs */
+  margin: 0 auto 40px;
+  width: 100%;
+  max-width: none;   /* headings fill the full screen width (no 1400 content cap) */
+  box-sizing: border-box;
+  text-align: center;
+}
+.dline {
+  display: block;
+  white-space: nowrap;
+}
+/* the "normal" O inside a display heading: rendered in Exit-Regular (a full,
+   round O) instead of ExitFjord (whose capital O is the degree ring) */
+.o-exit { font-family: "Exit-Regular", sans-serif; }
+
+/* Eyebrow label + rule beneath it. Scoped as ".section .eyebrow" so its color
+   wins over the broad ".section p" rule — otherwise the label and its
+   currentColor border render muted instead of matching the row lines. */
+.section .eyebrow {
+  font-family: "TAYFlapjack", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 27.3px;              /* 75% larger than 15.6px */
+  color: inherit;
+  max-width: none;                /* span full width so the rule matches the row lines */
+  margin: 52px 0 0;
+  padding-bottom: 16px;
+  border-bottom: 1.725px solid currentColor;
+}
+
+/* ---- FEEL SOMETHING (About) ----
+   Heading fills the width and scales (via the fit script); the body copy is a
+   centered column at a fixed size, so it stays constant while the heading
+   scales. Width is a % (with a max) so it holds roughly the same proportion on
+   desktop and mobile, matching the design canvases. */
+.section--feel { background: var(--bg); padding-top: 120px; padding-bottom: 120px; }
+.feel-copy {
+  font-size: 34.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  width: 75%;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .feel-copy { width: 82%; font-size: 31.5px; }
+}
+
+/* ---- Shared row list (Location + Bookings) ---- */
+.info-list { margin-top: 0; }
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 4px;
+  border-bottom: 1.725px solid currentColor;
+  text-decoration: none;
+  color: inherit;
+}
+.info-row > summary { list-style: none; }
+.info-row > summary::-webkit-details-marker { display: none; }
+/* details rows: the <summary> is the clickable bar */
+details.info-row { display: block; padding: 0; }
+details.info-row > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 4px;
+  cursor: pointer;
+}
+.info-title {
+  font-family: "SaansRegular", sans-serif;
+  font-size: 40.5px;
+  color: inherit;
+}
+.info-row-text { display: flex; flex-direction: column; gap: 6px; }
+.learn-more {
+  font-family: "SaansRegular", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 16.5px;
+  opacity: 0.7;
+}
+/* Stadium (oval) arrow button — matches the mockups */
+.info-btn {
+  flex: 0 0 auto;
+  width: 74px; height: 46px;
+  border: 1.725px solid currentColor;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.3s ease;
+}
+.info-btn .ic {
+  width: 22px; height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.84;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+}
+.info-link:hover .info-btn .ic { transform: translateX(3px); transition: transform 0.25s ease; }
+/* down arrow when collapsed, × when the row is open */
+.info-btn .ic-close { display: none; }
+details.info-row[open] .info-btn .ic-down { display: none; }
+details.info-row[open] .info-btn .ic-close { display: block; }
+
+/* ---- Facilities floor-plan (opens inside the Facilities row) ----
+   The white panel bleeds full-width to the screen edges; its inner content
+   (floor plan + caption) stays in a centered column. Full-bleed lives on the
+   .reveal wrapper so the height animation (overflow:hidden) still works. */
+.reveal { width: 100vw; margin-left: calc(50% - 50vw); }
+.facilities-map {
+  background: #fff;
+  color: #111;
+  padding: 76px 0;
+  margin: 12px 0 30px;
+}
+.fac-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 40px;
+  box-sizing: border-box;
+}
+@media (max-width: 700px) { .fac-inner { padding: 0 24px; } }
+.facilities-map svg { width: 100%; height: auto; display: block; }
+.facilities-map .map-img { width: 100%; height: auto; display: block; }
+
+/* numbered directions list (Marina Harbor) */
+.directions {
+  list-style: none;
+  margin: 40px auto 6px;
+  padding: 0;
+  font-size: 34.5px;   /* so 42ch below computes at the same size as .fac-copy */
+  max-width: 42ch;     /* same column as the Facilities paragraph (.fac-copy) */
+}
+.directions li {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin: 0 0 24px;
+}
+.directions li:last-child { margin-bottom: 0; }
+.directions .d-num {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  font-family: "SaansRegular", sans-serif;
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+}
+.directions .d-text {
+  font-family: "SaansRegular", sans-serif;
+  font-size: 34.5px;
+  line-height: 1.3;
+  color: #111;
+}
+/* titled variant (Sausalito): each item has a title + description */
+.directions .d-body { display: flex; flex-direction: column; gap: 3px; }
+/* SVG number markers (Sausalito) */
+.directions .d-num-svg { flex: 0 0 auto; width: 42px; height: 42px; display: block; margin-top: 2px; }
+@media (max-width: 700px) { .directions .d-num-svg { width: 34px; height: 34px; } }
+.directions--titled li { margin-bottom: 30px; }
+.directions .d-title {
+  font-family: "SaansRegular", sans-serif;
+  font-size: 30px;
+  line-height: 1.1;
+  color: #111;
+}
+.directions .d-desc {
+  font-family: "SaansRegular", sans-serif;
+  font-size: 20px;
+  line-height: 1.3;
+  color: #111;
+}
+@media (max-width: 700px) {
+  .directions { font-size: 31.5px; }   /* keep 42ch matching .fac-copy on mobile */
+  .directions .d-text { font-size: 31.5px; }
+  .directions .d-title { font-size: 26px; }
+  .directions .d-desc { font-size: 18px; }
+  .directions .d-num { width: 28px; height: 28px; font-size: 15px; margin-top: 4px; }
+}
+/* caption paragraph under the floor plan — same Saans body size, dark on white */
+.facilities-map .fac-copy {
+  font-family: "SaansRegular", sans-serif;
+  font-size: 34.5px;
+  line-height: 1.5;
+  color: #111;
+  text-align: center;
+  max-width: 42ch;
+  margin: 34px auto 6px;
+}
+@media (max-width: 700px) {
+  .facilities-map .fac-copy { font-size: 31.5px; }
+}
+/* the uploaded SVG references "Saans-Regular"; alias it to the site's Saans */
+@font-face {
+  font-family: "Saans-Regular";
+  src: url("../fonts/SaansRegular.woff2") format("woff2"),
+       url("../fonts/SaansRegular.woff") format("woff");
+  font-weight: normal; font-style: normal; font-display: swap;
+}
+.fac-sm { font-family: "TAYFlapjack", sans-serif; fill: #fff; font-size: 13px; letter-spacing: 0.06em; }
+.fac-lg { font-family: "TAYFlapjack", sans-serif; fill: #fff; font-size: 20px; letter-spacing: 0.03em; }
+.fac-num { font-family: "TAYFlapjack", sans-serif; fill: #000; font-size: 16px; }
+.facilities-map .fac-caps {
+  display: flex;
+  justify-content: center;
+  gap: 90px;
+  margin-top: 30px;
+  text-align: center;
+}
+.facilities-map .fac-cap-t {
+  font-family: "TAYFlapjack", sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  color: #111;
+  margin: 0 0 6px;
+  max-width: none;
+}
+.facilities-map .fac-cap-s {
+  font-family: "SaansRegular", sans-serif;
+  font-size: 15px;
+  color: #111;
+  margin: 0;
+  max-width: none;
+}
+@media (max-width: 700px) {
+  .facilities-map { padding: 20px 20px 24px; }
+  .facilities-map .fac-caps { gap: 32px; }
+}
+/* Expanded body inside a details row — height-animated open/close (JS-driven) */
+.reveal, .info-body { overflow: hidden; transition: height 0.4s ease; }
+.info-body { padding: 0 4px 26px; }
+.info-body p { color: inherit; opacity: 0.8; max-width: 60ch; }
+
+/* ---- LOCATION (dark section) ---- */
+.section--location {
+  background: #111;
+  color: #f2ede6;
+}
+.section--location .lead,
+.section--location .feel-copy { color: #f2ede6; }
+/* centered column holding the INFORMATION label + accordion rows */
+/* LOCATION: paragraph + pulldown list live in one shared column, so they ALWAYS
+   have identical margins at every screen width (the .section p max-width rule was
+   otherwise letting the paragraph grow wider than the list on large screens). */
+/* width tracks the heading: left edge ~ the small ring, right edge ~ the big O.
+   No max-width cap so it stays aligned with the full-width heading at any size. */
+.loc-col { width: 71%; max-width: none; margin: 0 auto; }
+@media (max-width: 700px) { .loc-col { width: 82%; } }
+.loc-col .feel-copy,
+.loc-col .info-wrap { width: 100%; max-width: none; margin: 0 auto; }
+.section--location .info-btn:hover,
+.section--location details.info-row summary:hover .info-btn { background: #f2ede6; color: #111; }
+
+/* ---- BOOKINGS (warm tan) ---- */
+.section--bookings { background: #ded5c4; }
+.section--bookings .info-btn:hover { background: #111; color: #ded5c4; }
+
+.btn-primary {
+  display: inline-block;
+  margin-top: 20px;
+  background: #111; color: #fff;
+  text-decoration: none;
+  font-size: 14px; letter-spacing: 0.06em;
+  padding: 14px 32px; border-radius: 4px;
+}
+
+.map-embed {
+  margin-top: 24px;
+  aspect-ratio: 16 / 7;
+  background: #ddd3c6;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.map-embed iframe { width: 100%; height: 100%; border: 0; }
+.placeholder-note { color: var(--muted); font-style: italic; text-align: center; padding: 20px; }
+
+/* Footer */
+.site-footer {
+  padding: 40px 24px;
+  text-align: center;
+  background: #111;
+  color: #cfc8bd;
+  font-size: 13px;
+}
+
+/* ---------- 5. MOBILE ---------- */
+@media (max-width: 700px) {
+  .fjord-loader { width: 60vw; height: 44vw; }
+  .section { padding-top: 64px; padding-bottom: 64px; }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .fjord-word, .fjord-tile { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .fjord-loader { display: none; }
+  .site-header { transition: color 0.35s ease; }
+}
