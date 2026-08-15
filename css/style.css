@@ -415,7 +415,7 @@ a { color: inherit; }
    desktop and mobile, matching the design canvases. */
 .section--feel { background: var(--bg); padding-top: 120px; padding-bottom: 120px; }
 .feel-copy {
-  font-size: 34.5px;
+  font-size: 27.6px;
   line-height: 1.5;
   color: var(--ink);
   width: 75%;
@@ -424,7 +424,7 @@ a { color: inherit; }
   text-align: center;
 }
 @media (max-width: 700px) {
-  .feel-copy { width: 82%; font-size: 31.5px; }
+  .feel-copy { width: 82%; font-size: 25.2px; }
 }
 
 /* ---- Shared row list (Location + Bookings) ---- */
